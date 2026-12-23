@@ -73,7 +73,7 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
 
         executor = Executors.newSingleThreadExecutor();
         hub = HubConnectionBuilder
-                .create("http://192.168.100.106:5260/chat")
+                .create("http://192.168.100.103:5260/chat")
                 .build();
 
 
@@ -83,8 +83,17 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
         executor.execute(() -> {
             try {
                 hub.start().blockingAwait();
-                Log.d("SIgnalR", " SignalR OK");
+                runOnUiThread(() -> {
+                    Record record = new Record("Status", "Successfully connected");
+                    records.add(record);
+                    recordAdapter.notifyDataSetChanged();
+                });
             } catch (Exception e) {
+                runOnUiThread(() -> {
+                Record record = new Record("Status", e.toString());
+                records.add(record);
+                recordAdapter.notifyDataSetChanged();
+                });
                 e.printStackTrace();
             }
         });

@@ -49,9 +49,10 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Log.d("Create_TRY", "////////////////////////////////////////");
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+     //   setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         setContentView(R.layout.activity_main);
 
         editTextMessage = findViewById(R.id.inputMessage);
@@ -73,7 +74,7 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
 
         executor = Executors.newSingleThreadExecutor();
         hub = HubConnectionBuilder
-                .create("http://192.168.100.103:5260/chat")
+                .create("http://192.168.100.106:5260/chat")
                 .build();
 
 
@@ -82,12 +83,16 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
 
         executor.execute(() -> {
             try {
+                Log.d("CONNECT_TRY", "////////////////////////////////////////");
                 hub.start().blockingAwait();
                 runOnUiThread(() -> {
                     Record record = new Record("Status", "Successfully connected");
                     records.add(record);
                     recordAdapter.notifyDataSetChanged();
+                    hub.invoke("A_signal_that_a_new_client_has_connected");
+
                 });
+
             } catch (Exception e) {
                 runOnUiThread(() -> {
                 Record record = new Record("Status", e.toString());
@@ -105,12 +110,27 @@ public class MainActivity extends AppCompatActivity implements ColorPickerDialog
             });
         }, String.class, String.class);
 
+        hub.on("Receive_a_Message_that_a_new_client_has_connected", (user) -> {
+            runOnUiThread(() -> {
+                Record record = new Record(user, " was connected");
+                records.add(record);
+                recordAdapter.notifyDataSetChanged();
+            });
+        }, String.class);
+
         hub.on("Receive_a_Stroke_to_Clients", (currentStroke_) -> {
             runOnUiThread(() -> {
                 paintView.ReceiveStroke(currentStroke_);
             });
 
         }, Current_Stroke.class);
+
+        hub.on("Receive_for_the_Android_client_that_the_line_has_ended",() -> {
+            runOnUiThread(() -> {
+                paintView.setFlagForCreateNewStroke();
+            });
+
+        });
 
         button.setOnClickListener(new View.OnClickListener() {
             @Override

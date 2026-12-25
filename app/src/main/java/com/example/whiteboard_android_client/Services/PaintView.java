@@ -21,6 +21,8 @@ public class PaintView extends View {
 
     Current_Stroke currentStrokeSend;
 
+    boolean flagForCreateNewStroke = true;
+
     HubConnection hub;
     ExecutorService executor;
     boolean isPaint = true;
@@ -32,9 +34,6 @@ public class PaintView extends View {
 
     public void setPaint(boolean paint) {
         isPaint = paint;
-
-
-
     }
 
 
@@ -75,6 +74,7 @@ public class PaintView extends View {
                     strokes.add(cuttentStroke);
                 }
                 else{
+
                     cuttentStroke = new Stroke(currentColor, strokeWidth);
                     cuttentStroke.path.moveTo(x, y);
                     strokes.add(cuttentStroke);
@@ -152,9 +152,14 @@ public class PaintView extends View {
         first = currentStroke_.points.get(0);
 
         if (first != null) {
-           cuttentStroke = new Stroke(Color.parseColor(currentStroke_.color), currentStroke_.width);
-            cuttentStroke.path.moveTo((float) (first.x * getWidth()), (float) (first.y * getHeight()));
-            strokes.add(cuttentStroke);
+
+            if(flagForCreateNewStroke){
+                cuttentStroke = new Stroke(Color.parseColor(currentStroke_.color), (float)currentStroke_.width);
+                cuttentStroke.path.moveTo((float) (first.x * getWidth()), (float) (first.y * getHeight()));
+                strokes.add(cuttentStroke);
+                setFlagForCreateNewStroke();
+            }
+
 
 //            if(currentStroke_.width >= 10){
 //                currentStroke_.points.add(new Current_Point(currentStroke_.points.get(0).x + currentStroke_.points.get(1).x  , currentStroke_.points.get(0).y + currentStroke_.points.get(1).y ));
@@ -176,5 +181,9 @@ public class PaintView extends View {
 
     public void setExecutor(ExecutorService executor) {
         this.executor = executor;
+    }
+
+    public void setFlagForCreateNewStroke() {
+        this.flagForCreateNewStroke = !this.flagForCreateNewStroke;
     }
 }
